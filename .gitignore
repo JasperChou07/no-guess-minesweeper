@@ -1,0 +1,7 @@
+# IDE generated share packages
+.trae-html-share-packages/
+
+# OS artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store

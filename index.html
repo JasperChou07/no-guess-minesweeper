@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23070b16'/%3E%3Cg stroke='%23818cf8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M24 9v7M24 32v7M9 24h7M32 24h7'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='6.5' fill='%2367e8f9'/%3E%3C/svg%3E">
+  <title>无猜扫雷 · NO-GUESS MINESWEEPER</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="aurora aurora-a"></div>
+    <div class="aurora aurora-b"></div>
+    <div class="aurora aurora-c"></div>
+    <div class="scene-grid"></div>
+    <div class="scene-noise"></div>
+  </div>
+
+  <svg class="svg-defs" aria-hidden="true">
+    <symbol id="i-flag" viewBox="0 0 24 24">
+      <path d="M7.2 21V4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M7.2 4.6h9.4l-2.2 3.5 2.2 3.5H7.2z" fill="currentColor"/>
+      <path d="M4.4 21h5.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-mine" viewBox="0 0 24 24">
+      <g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none">
+        <path d="M12 2.2v3.6M12 18.2v3.6M2.2 12h3.6M18.2 12h3.6M5.1 5.1l2.5 2.5M16.4 16.4l2.5 2.5M18.9 5.1l-2.5 2.5M7.6 16.4l-2.5 2.5"/>
+      </g>
+      <circle cx="12" cy="12" r="5.1" fill="currentColor"/>
+      <circle cx="10.3" cy="10.2" r="1.6" fill="rgba(255,255,255,.5)"/>
+    </symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M20 3.8v5.4h-5.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="i-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.8" fill="none"/>
+      <path d="M9.4 9.2a2.7 2.7 0 0 1 5.24.9c0 1.8-2.64 2.1-2.64 3.9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <circle cx="12" cy="17.2" r="1.1" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24">
+      <path d="M3.4 8.6l4.3 3.3L12 5.4l4.3 6.5 4.3-3.3-1.7 9.2H5.1z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/>
+      <path d="M5.5 19h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 2.5l1.9 6.1 6.1 1.9-6.1 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.9z" fill="currentColor"/>
+      <circle cx="19" cy="19" r="1.6" fill="currentColor"/>
+      <circle cx="5" cy="18" r="1.1" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#67e8f9"/>
+                <stop offset="55%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 3.5l17.8 10.3v20.4L24 44.5 6.2 34.2V13.8z" fill="none" stroke="url(#brandGrad)" stroke-width="1.7" opacity=".9"/>
+            <path d="M24 10.5l12 6.9v13.2l-12 6.9-12-6.9V17.4z" fill="rgba(129,140,248,.08)" stroke="url(#brandGrad)" stroke-width="1.2"/>
+            <circle cx="24" cy="24" r="4.2" fill="url(#brandGrad)"/>
+            <g stroke="url(#brandGrad)" stroke-width="1.6" stroke-linecap="round">
+              <path d="M24 14.5v4M24 29.5v4M14.5 24h4M29.5 24h4"/>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>无猜扫雷<span>NO-GUESS</span></h1>
+          <p>MINESWEEPER · PURE LOGIC EDITION</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-chip" id="statusChip">
+          <span class="pulse-dot"></span>
+          <span id="statusText">等待开始</span>
+        </div>
+        <button class="ghost-btn" id="helpBtn" type="button" aria-label="玩法说明">
+          <svg class="icon"><use href="#i-help"></use></svg>
+          <span>玩法</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="游戏状态">
+      <div class="hud-item">
+        <span class="hud-icon flag-icon"><svg class="icon"><use href="#i-flag"></use></svg></span>
+        <div class="hud-body">
+          <span class="hud-label">剩余雷数</span>
+          <strong class="hud-value mono" id="mineCount">010</strong>
+        </div>
+      </div>
+      <span class="hud-divider"></span>
+      <div class="hud-item">
+        <span class="hud-icon timer-icon"><span class="timer-ring"></span></span>
+        <div class="hud-body">
+          <span class="hud-label">用时</span>
+          <strong class="hud-value mono" id="timer">00:00.0</strong>
+        </div>
+      </div>
+      <span class="hud-divider"></span>
+      <div class="hud-item">
+        <span class="hud-icon best-icon"><svg class="icon"><use href="#i-crown"></use></svg></span>
+        <div class="hud-body">
+          <span class="hud-label">最佳纪录</span>
+          <strong class="hud-value mono" id="bestTime">--:--.-</strong>
+        </div>
+      </div>
+      <button class="restart-btn" id="restartBtn" type="button" title="重新开始 (R)" aria-label="重新开始">
+        <svg class="icon"><use href="#i-restart"></use></svg>
+        <span>重开</span>
+      </button>
+    </section>
+
+    <nav class="levels" id="levels" aria-label="难度选择">
+      <span class="level-glider" id="levelGlider" aria-hidden="true"></span>
+      <button class="level-btn is-active" type="button" data-level="beginner">
+        <span class="level-name">初级</span>
+        <span class="level-meta">9 × 9 · 10 雷</span>
+      </button>
+      <button class="level-btn" type="button" data-level="intermediate">
+        <span class="level-name">进阶</span>
+        <span class="level-meta">12 × 12 · 24 雷</span>
+      </button>
+      <button class="level-btn" type="button" data-level="expert">
+        <span class="level-name">高级</span>
+        <span class="level-meta">16 × 16 · 40 雷</span>
+      </button>
+      <button class="level-btn" type="button" data-level="master">
+        <span class="level-name">专家</span>
+        <span class="level-meta">16 × 30 · 99 雷</span>
+      </button>
+    </nav>
+
+    <section class="board-section">
+      <div class="board-meta">
+        <div class="meta-left">
+          <span class="level-title" id="boardTitle">初级</span>
+          <span class="meta-sep"></span>
+          <span class="no-guess-badge"><span class="ng-dot"></span>NO-GUESS · 纯逻辑可解</span>
+        </div>
+        <div class="meta-right" id="boardSub">点击任意格子开始</div>
+      </div>
+
+      <div class="board-viewport" id="boardViewport">
+        <div class="board-scroll" id="boardScroll">
+          <div class="board intro" id="board" role="grid" aria-label="扫雷棋盘"></div>
+        </div>
+
+        <div class="board-hint" id="boardHint">
+          <span class="hint-kicker">READY</span>
+          <strong>点击任意格子开局</strong>
+          <span>首点 3×3 安全 · 实时生成无需猜测的雷区</span>
+        </div>
+
+        <div class="generating" id="generating" aria-hidden="true">
+          <span class="scan-line"></span>
+          <span class="generating-label">正在构造无猜雷区<i class="dots"><b>.</b><b>.</b><b>.</b></i></span>
+        </div>
+
+        <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+
+        <div class="result-panel" id="resultPanel" aria-hidden="true">
+          <div class="result-card">
+            <span class="result-kicker" id="resultKicker">RESULT</span>
+            <h2 id="resultTitle">完美通关</h2>
+            <p id="resultDesc">每一步都由逻辑抵达。</p>
+            <div class="result-stats">
+              <div><span>用时</span><strong class="mono" id="resultTime">00:00.0</strong></div>
+              <div><span>最佳</span><strong class="mono" id="resultBest">00:00.0</strong></div>
+              <div><span>难度</span><strong id="resultLevel">初级</strong></div>
+            </div>
+            <div class="result-record" id="resultRecord">NEW RECORD</div>
+            <div class="result-actions">
+              <button class="primary-btn" id="playAgainBtn" type="button">再来一局</button>
+              <button class="ghost-btn" id="inspectBtn" type="button">查看棋盘</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>左键翻开 · 右键插旗 · 数字上点击快速展开 · 长按插旗</span>
+      <span class="foot-right">R 重开 · 1–4 切换难度</span>
+    </footer>
+  </main>
+
+  <div class="modal" id="helpModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="modal-close" type="button" data-close aria-label="关闭">
+        <svg class="icon"><use href="#i-cross"></use></svg>
+      </button>
+      <span class="modal-kicker">HOW TO PLAY</span>
+      <h2 id="helpTitle">纯逻辑，零猜测</h2>
+      <p class="modal-lead">每一局雷区在首点后实时生成，并由约束求解器验证「全程可纯逻辑推进」。你永远不会遇到只能抛硬币的二选一。</p>
+      <div class="rule-grid">
+        <div class="rule">
+          <div class="rule-keys"><kbd>左键</kbd></div>
+          <div class="rule-text"><b>翻开</b><span>数字表示周围八格的雷数</span></div>
+        </div>
+        <div class="rule">
+          <div class="rule-keys"><kbd>右键</kbd></div>
+          <div class="rule-text"><b>插旗</b><span>标记你已确定的雷</span></div>
+        </div>
+        <div class="rule">
+          <div class="rule-keys"><kbd>数字</kbd></div>
+          <div class="rule-text"><b>快速展开</b><span>旗数与数字吻合时，点击数字展开周围</span></div>
+        </div>
+        <div class="rule">
+          <div class="rule-keys"><kbd>长按</kbd></div>
+          <div class="rule-text"><b>触屏插旗</b><span>移动端长按任意格即可插旗</span></div>
+        </div>
+      </div>
+      <div class="modal-note">
+        <span class="ng-dot"></span>
+        NO-GUESS 引擎：基础规则 + 子集约束 + 全局雷数 + 局部精确枚举
+      </div>
+    </div>
+  </div>
+
+  <script src="js/solver.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
