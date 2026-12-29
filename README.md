@@ -2,7 +2,7 @@
 
 一个**纯逻辑可通关**的网页版扫雷：每一局都保证不存在「必须靠猜」的局面，配合深空极光视觉与丝滑动效，打开即玩。
 
-> 🌐 **在线体验**：https://jasperchou07.github.io/no-guess-minesweeper/
+> 🌐 **在线体验**：https://37sqhhufn2219iliiu4.traesite.cn
 >
 > 也可直接双击 `index.html` 本地运行，无构建步骤、无外部依赖。
 
